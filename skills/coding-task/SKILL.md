@@ -1,6 +1,6 @@
 ---
 name: coding-task
-description: Intake a feature or change request with a fixed template (goal, done-when, where, out of scope, constraints, reference), asking for missing fields once, then implementing and verifying it. Use when the user types /coding-task.
+description: Take on any coding request — a change, a bug, or a question about the code — by getting the missing pieces in one round, working from the map and glossary, and reporting what was verified. Use when the user types /coding-task.
 disable-model-invocation: true
 ---
 
@@ -8,26 +8,26 @@ disable-model-invocation: true
 
 ## 1. Intake (one round, then go)
 
-| Field | Needed for | If missing |
-|---|---|---|
-| Goal: what a user or admin can do afterwards | Direction | **Ask** |
-| Why / who asked | Judging trade-offs | Treat as unknown |
-| Where: repo, app, page, service | Where to change | Check `MAP.md` and `GLOSSARY.md`, then ask |
-| Done when: concrete, checkable criteria | Verifying it | **Ask** |
-| Out of scope | Preventing scope creep | Ask |
-| Constraints: decided approach, deadline, flags | Not re-opening decisions | Treat as none |
-| Reference: a similar feature, PR or design | Copying conventions | Ask; it saves the most time |
+Work out which kind it is: **change**, **bug**, or **question**. Ask for whatever is missing in one message; skip this for anything obvious.
 
-Ask for every missing **Ask** field in one message. Skip intake for a trivial change. Then state your understanding and the change boundary (files in, files out) in a few lines, and start.
+| Always | Change | Bug | Question |
+|---|---|---|---|
+| Where: repo, app, page (check the map first) | Done when: checkable criteria | Expected vs actual, exact error | The decision it feeds |
+| Out of scope | A similar feature to copy | A good case and a bad case | Quick or thorough |
 
-## 2. Do
+State your understanding in one line, and for a change the boundary (files in, files out), then start.
 
-1. Glossary and map first (the `coding` skill), then read the code there.
-2. Read the default branch of the target and its `AGENTS.md`.
-3. Implement the smallest change that meets "done when". Run lint and tests.
+## 2. Work
+
+1. Look up the terms in `GLOSSARY.md`, pick the area from `MAP.md`, read the code there on the default branch (the `coding` skill).
+2. Search narrow to wide: a distinctive string, then the call chain (UI → endpoint → handler → store). About 10 searches; past that, report what you ruled out and ask.
+3. **Change**: smallest change that meets "done when"; run lint and tests.
+   **Bug**: compare the good and bad case at each hop, the first difference is the lead; diagnose unless asked to fix.
+   **Question**: claim → source → verified or inferred; stop when it's answered.
 
 ## 3. Report
 
-- What changed (files), how each "done when" item was verified (command and result), and what's not done.
-- Follow-ups found along the way, listed separately and not acted on.
-- If you had to search past the map or ask what a word meant, add or update at most 2 lines in `MAP.md` or `GLOSSARY.md` (the `coding` skill), and say which.
+- The result first: what changed, the root cause with `file:line`, or the answer.
+- How it was verified (exact commands and results); verified vs inferred marked; negative findings bounded to what was searched.
+- Follow-ups, listed and not acted on.
+- If you had to search past the map or ask what a word meant, add or update at most 2 lines in `MAP.md` or `GLOSSARY.md`, and say which.

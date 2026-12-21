@@ -107,9 +107,7 @@ Plain markdown and one bash script. Any agent that reads `AGENTS.md` follows the
 | Command | For |
 |---|---|
 | `/coding-setup` | Create `MAP.md` and `GLOSSARY.md` in a project, once |
-| `/coding-task` | A feature or change: goal, "done when", boundary, then implement and verify |
-| `/coding-bug` | A bug: one round of intake, a bounded search, root cause with `file:line` |
-| `/coding-research` | A question about the codebase or a technical choice, with a stop rule |
+| `/coding-task` | Any coding request: a change, a bug, or a question. One round of intake, work from the map, report what was verified |
 
 The `coding` skill (the rules) loads on its own when a task is about code.
 
@@ -120,6 +118,6 @@ The `coding` skill (the rules) loads on its own when a task is about code.
 skills/
   coding/              the rules, and scripts/map-check
   coding-setup/        setup, and templates/ (MAP.md, GLOSSARY.md, AGENTS snippet)
-  coding-task/  coding-bug/  coding-research/
+  coding-task/         change, bug or question
 install.sh
 ```
