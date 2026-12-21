@@ -69,6 +69,14 @@ now=$(to_epoch "$(date +%Y-%m-%d)")
 findings=0
 report() { findings=$((findings + 1)); printf '%-8s %-12s line %-4s %s\n' "$1" "$2" "$3" "$4"; }
 
+label_of() { # **Term**, else the first `code` span, else the first word (no sed branches: BSD sed)
+  local l
+  l=$(printf '%s' "$1" | sed -nE 's/^- \*\*([^*]+)\*\*.*/\1/p')
+  [ -n "$l" ] || l=$(printf '%s' "$1" | sed -nE 's/^- `([^`]+)`.*/\1/p')
+  [ -n "$l" ] || l=$(printf '%s' "$1" | sed -nE 's/^- ([^ ]+).*/\1/p')
+  printf '%s' "$l"
+}
+
 check_hint() { # file lineno label hint must_be_repo
   local repo path
   repo=${4%%:*}
@@ -103,7 +111,7 @@ check_file() { # name default_budget
     count=$((count + 1))
 
     # label: **Term**, or the first `code` span
-    label=$(printf '%s' "$line" | sed -E 's/^- \*\*([^*]+)\*\*.*/\1/; t; s/^- `([^`]+)`.*/\1/; t; s/^- ([^ ]+).*/\1/')
+    label=$(label_of "$line")
 
     # hints: a leading `repo:path`, and any `see repo:path`
     hint=$(printf '%s' "$line" | sed -nE 's/^- `([A-Za-z0-9._/-]+:[^`]+)`.*/\1/p')
