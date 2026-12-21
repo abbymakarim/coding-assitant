@@ -1,0 +1,11 @@
+{
+  "name": "coding-assistant",
+  "owner": { "name": "abbymakarim" },
+  "plugins": [
+    {
+      "name": "coding",
+      "source": "./",
+      "description": "Project memory and intakes for coding agents."
+    }
+  ]
+}

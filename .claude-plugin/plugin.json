@@ -1,0 +1,8 @@
+{
+  "name": "coding",
+  "version": "0.1.0",
+  "description": "Project memory for coding agents: a small MAP.md of what a codebase's words mean, checked against each repo's default branch, plus task, bug and research intakes and a /coding-done wrap-up.",
+  "author": { "name": "abbymakarim" },
+  "repository": "https://github.com/abbymakarim/coding-assitant",
+  "keywords": ["coding", "memory", "agents", "skills", "monorepo"]
+}
