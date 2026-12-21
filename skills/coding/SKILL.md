@@ -1,81 +1,79 @@
 ---
 name: coding
-description: The rules for a code project's memory — a small MAP.md of what the codebase's words mean and how its parts connect, session notes, a journal, and a map-check script that verifies hints against each repo's default branch. Use at the start of any coding task in a repo or a folder of repos; when a term, service or folder is unclear; before writing to MAP.md, notes or the journal; or when the user asks how the project memory works.
+description: The rules for a code project's two memory files — MAP.md (where things are) and GLOSSARY.md (what the project's words mean) — so the agent knows where to look and then reads the code itself. Use at the start of any coding task in a repo or a folder of repos, when a term, service or folder is unclear, and before changing MAP.md or GLOSSARY.md.
 ---
 
 # Coding
 
-A small, self-checking memory for a code project: one repo, a monorepo, or a folder of repos. It holds only what a search of the code would have to rediscover. Everything else is read from the code itself.
+The code is the source of truth, and rereading it is fine. What's expensive is searching everywhere to find the right place, or guessing what a word means. Two small files fix that:
 
-If the personal-assistant brain is also installed, keep the two apart: facts about the user go to `~/.brain`; facts about this codebase go to the project's `MAP.md`.
+- **MAP.md**: where things are. Areas of the codebase and what each is for.
+- **GLOSSARY.md**: what words mean in this project, and where each one lives.
 
-## Where it lives
+Nothing else is kept: no notes, no logs, no history. Read the map, open the code, work.
 
-At the project root, beside the repos:
+If the personal-assistant brain is also installed, facts about the user stay in `~/.brain`; facts about the codebase stay here.
 
-```
-MAP.md        one line per keyword in this codebase, with a size budget
-notes/        progress on work that may need resuming
-journal/      one short record per finished task
-```
+## 1. Use them first
 
-Created by `/coding-setup`.
+At the start of a coding task:
 
-## 1. Past work first
+1. Look up the task's terms in `GLOSSARY.md` (grep, including aliases).
+2. Use `MAP.md` to pick the area to open.
+3. Read the code there, on the default branch. Don't search the whole project unless the map gives you nothing.
 
-When a task names a feature, term, service, PR, ticket, or says "again", "last time", "continue":
+Lines are pointers, not facts to trust blindly: if the code says otherwise, the code wins, and you fix the line.
 
-1. Grep `MAP.md`, `notes/`, `journal/` for the task's terms and their aliases.
-2. Read only the matching lines, and the Goal / Decisions / Open questions of matching notes.
-3. Treat every hit as a **lead, possibly stale**. Verify it against the code before relying on it, and say which note you used.
-
-## 2. Sort what you learn
-
-| What you learned | Where it goes |
-|---|---|
-| General programming knowledge | Nowhere: you already know it |
-| Anything the code, configs, `git log` or docs state clearly | Nowhere: read it again next time |
-| What a term means in this codebase, which parts it connects, a trap | `MAP.md`, one line |
-| A convention for one repo | That repo's `AGENTS.md`, only when the user asks |
-| A procedure that keeps repeating | Offer to make it a skill; don't write one unasked |
-| Progress, commands that worked, one-off details | The session note |
-
-## 3. MAP.md: one line per keyword
+## 2. MAP.md: where things are
 
 ```markdown
-<!-- map: budget=80 stale_days=90 -->
-## Keywords
-- **Checkout** (cart, payment) — web calls payments-api, which writes orders. → Orders, Refunds. Trap: amounts are in cents. see web:src/checkout/ [2026-12-21]
-- **Orders** — owned by payments-api; other services read a replica, never write. → Checkout. see api:services/orders/ [2026-12-21]
+<!-- map: budget=60 stale_days=90 -->
+## Repos
+- `web/` — Node (package.json), default branch origin/main
+- `api/` — Go (go.mod), default branch origin/main
+
+## Areas
+- `web:src/checkout/` — cart and payment UI; calls api payments. [2026-12-21]
+- `api:services/payments/` — payment intents, refunds; owns the orders table. [2026-12-21]
+- `api:migrations/` — schema changes; one file per change. [2026-12-21]
 ```
 
-- Format: `- **Keyword** (aliases) — meaning here. → Linked, Keywords. Trap: … see <repo>:<path> [YYYY-MM-DD]`, about 200 characters at most.
-- **Links are keywords.** Grepping one finds its line and every line that mentions it.
-- `see <repo>:<path>` points into a repo by its folder name, or `.` in a single-repo project. Databases, endpoints and queues are plain text (`db:orders.status`) and aren't checked.
-- **Budget** is in the header. Full means merge or drop, never grow.
-- One truth per keyword: replace a line when it changes.
-- Write the map only at `/coding-done`. The one exception: a line you find wrong while working is fixed on the spot.
+- **Repos**: one line per repo found by `/coding-setup`. A folder whose `.git` is a file is a worktree: not listed, not searched.
+- **Areas**: one line per place worth knowing, as `` `<repo>:<path>` `` (repo folder name, or `.` for a single repo), what it's for, and the date it was confirmed. Not every folder: only the ones a task would otherwise have to hunt for.
 
-## 4. Notes
+## 3. GLOSSARY.md: what words mean
 
-- Work that may need resuming gets `notes/NOTES-<session-id>.md` (the harness's session id, or a generated one).
-- Sections: Goal, State, Decisions, Open questions, Next step. The Goal line is what later sessions grep: name the repo or service and any ticket or PR.
-- Resume state only. Command names and pass or fail, not raw output.
-- No secrets, tokens, credentials or personal data in notes, the map or the journal.
-- Other sessions' notes are read-only to you.
+```markdown
+<!-- glossary: budget=80 stale_days=90 -->
+## Terms
+- **Checkout** (cart, payment) — the flow from cart to paid order. → Orders, Refunds. Trap: amounts are in cents. see web:src/checkout/ [2026-12-21]
+- **Orders** — paid purchases; written only by api payments, read elsewhere. → Checkout. see api:services/payments/ [2026-12-21]
+```
 
-## 5. Working on code
+- One line per term: aliases, what it means *here*, `→` related terms, an optional trap, an optional `see <repo>:<path>`, the date.
+- Related terms are just other terms: grepping one finds every line that mentions it.
+- Databases, endpoints and queues go as plain text (`db:orders.status`); they aren't checked.
 
-- Read the **default branch** for how things work in production. A local checkout may be on a feature branch.
+## 4. Keeping them small and true
+
+- **Only what costs a search.** Never write what a file name, README, config or the code already says plainly.
+- **Write at the end of a task, not during it**, and only when you had to search past the map or ask what a word meant. At most two lines per task, across both files. Update an existing line before adding one.
+- **Fix on the spot**: a line you find wrong while working is corrected right away, whatever the task.
+- **Budget** is in each file's header. Full means merge or drop, never grow.
+- **One truth per line**: replace it when things change; never keep the old version next to it.
+- No secrets, tokens or personal data, ever.
+
+## 5. map-check
+
+`scripts/map-check` (in this skill's folder), run from the project root, checks every `<repo>:<path>` in both files against that repo's default branch, and flags stale or undated lines and files over budget. It only reports. Run it when a line you rely on looks off, or every so often.
+
+## 6. Working on code
+
+- Read the **default branch** for how things work in production; a local checkout may be on a feature branch.
 - Read the target repo's `AGENTS.md` and README before editing.
-- Search one checkout at a time. Worktrees (folders whose `.git` is a file) are copies; don't search them all at once.
 - Smallest change that meets the goal. Don't touch public APIs, schemas or generated files unless the task needs it.
-- Run the repo's lint and tests. Report the exact commands and results. Never claim a pass you didn't run.
+- Run the repo's lint and tests; report the exact commands and results. Never claim a pass you didn't run.
 - Commit, push, deploy or change anything shared only when the user asks for that step.
-
-## 6. map-check
-
-`scripts/map-check` (in this skill's folder) finds the repos, skips worktrees, and checks every `see <repo>:<path>` hint against that repo's default branch. It also flags stale or undated lines and a map over budget. It only reports. Run it at `/coding-done`, or whenever the map seems off.
 
 ## 7. Precedence
 

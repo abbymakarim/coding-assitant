@@ -1,6 +1,5 @@
-## Project memory
+## Project map
 
-- Past work first: grep `MAP.md`, `notes/`, `journal/` for the task's terms. Hits are leads, possibly stale: verify against the code.
-- Never store what the code, configs or git already say. `MAP.md` holds one line per keyword, budget in its header, written only at `/coding-done`.
-- Work that may need resuming: `notes/NOTES-<session>.md`, resume state only. No secrets or personal data anywhere.
+- Before searching: look up the task's terms in `GLOSSARY.md` and pick the area from `MAP.md`, then read the code there (default branch). The code wins over a line; fix the line.
+- At the end of a task, only if you had to search past the map or ask what a word meant: add or update at most 2 lines across both files. Never write what the code already says plainly.
 - Full rules: the `coding` skill.

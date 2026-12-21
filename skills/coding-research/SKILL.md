@@ -21,8 +21,8 @@ Ask for every missing **Ask** field in one message, state the question and stop 
 
 ## 2. Investigate
 
-1. Past work first (the `coding` skill).
-2. Resolve names via `MAP.md`; read the default branch.
+1. Glossary and map first (the `coding` skill).
+2. Read the default branch in the areas the map points to.
 3. Keep a running list: claim → source → verified or inferred.
 4. Check callers, tests, failure paths and existing solutions before concluding.
 5. At the budget or stop rule, stop and report. Don't widen silently.
@@ -32,4 +32,4 @@ Ask for every missing **Ask** field in one message, state the question and stop 
 - The answer first, then the evidence (`file:line`, query, link).
 - Verified vs inferred, marked; negative findings bounded to what was searched.
 - Open questions that would change the decision.
-- Suggest `/coding-done` if a term had to be found.
+- If a term or place had to be found, add or update at most 2 lines in `MAP.md` or `GLOSSARY.md`, and say which.

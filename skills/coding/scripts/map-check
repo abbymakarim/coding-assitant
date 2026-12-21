@@ -1,45 +1,38 @@
 #!/usr/bin/env bash
-# map-check: report problems in a project MAP.md. Never edits anything.
+# map-check: report problems in a project's MAP.md and GLOSSARY.md. Never edits anything.
 #
-# Usage: map-check [--fetch] [--strict] [path/to/MAP.md]
-#   --fetch   run `git fetch` in each repo first (needs network)
-#   --strict  exit 1 when anything is flagged (for CI or hooks)
+# Usage: map-check [--fetch] [--strict] [project-root]
+#   project-root  the folder holding MAP.md / GLOSSARY.md (default: current folder)
+#   --fetch       git fetch every repo first (needs network)
+#   --strict      exit 1 when anything is flagged (CI, hooks)
 #
-# Checks:
-#   - every `see <repo>:<path>` hint exists on that repo's default branch
-#   - keyword lines older than stale_days (from the MAP.md header)
-#   - keyword lines without a [YYYY-MM-DD] date
-#   - the number of keyword lines against the budget
-# Works with bash 3.2 (macOS) and GNU/BSD date.
-
-# (no set -u: bash 3.2 treats empty arrays as unset)
+# Checks, in both files:
+#   - every `<repo>:<path>` (a MAP area, or a glossary `see`) exists on that
+#     repo's default branch (origin/HEAD, else origin/main, origin/master, HEAD).
+#     A `see` whose prefix isn't a repo (db:orders, queue:events) is not checked.
+#   - lines older than stale_days, lines without a [YYYY-MM-DD] date
+#   - line count against each file's budget
+# Repos are folders with a .git directory; worktrees (.git file) are skipped.
+# Works with macOS bash 3.2 and GNU or BSD date.
 
 fetch=0
 strict=0
-map=""
+root="."
 for arg in "$@"; do
   case "$arg" in
     --fetch) fetch=1 ;;
     --strict) strict=1 ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
-    *) map="$arg" ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    *) root="$arg" ;;
   esac
 done
-[ -n "$map" ] || map="./MAP.md"
-if [ ! -f "$map" ]; then
-  echo "map-check: no MAP.md at $map (run /coding-setup first)" >&2
+root=$(cd "$root" 2>/dev/null && pwd) || { echo "map-check: no such folder" >&2; exit 2; }
+if [ ! -f "$root/MAP.md" ] && [ ! -f "$root/GLOSSARY.md" ]; then
+  echo "map-check: no MAP.md or GLOSSARY.md in $root (run /coding-setup first)" >&2
   exit 2
 fi
-root=$(cd "$(dirname "$map")" && pwd)
 
-# --- settings from the header: <!-- map: budget=80 stale_days=90 -->
-header=$(grep -m1 -oE '<!-- *map:[^>]*-->' "$map" || true)
-budget=$(printf '%s' "$header" | grep -oE 'budget=[0-9]+' | cut -d= -f2)
-stale_days=$(printf '%s' "$header" | grep -oE 'stale_days=[0-9]+' | cut -d= -f2)
-[ -n "$budget" ] || budget=80
-[ -n "$stale_days" ] || stale_days=90
-
-# --- find repos: a .git directory is a repo; a .git file is a worktree (skipped)
+# --- repos
 repo_names=()
 repo_dirs=()
 repo_refs=()
@@ -47,7 +40,7 @@ while IFS= read -r gitdir; do
   dir=$(dirname "$gitdir")
   if [ "$dir" = "$root" ]; then name="."; else name=${dir#"$root"/}; fi
   [ "$fetch" -eq 1 ] && git -C "$dir" fetch --quiet origin 2>/dev/null
-  ref=$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)
+  ref=$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
   if [ -z "$ref" ]; then
     for cand in origin/main origin/master HEAD; do
       if git -C "$dir" rev-parse --verify --quiet "$cand" >/dev/null 2>&1; then ref=$cand; break; fi
@@ -58,7 +51,7 @@ while IFS= read -r gitdir; do
   repo_refs+=("$ref")
 done < <(find "$root" -maxdepth 3 \( -name node_modules -o -name vendor -o -name .venv \) -prune -o -name .git -type d -print 2>/dev/null | sort)
 
-find_repo() { # sets r_dir and r_ref for a repo name; returns 1 if unknown
+find_repo() {
   local i
   for i in "${!repo_names[@]}"; do
     if [ "${repo_names[$i]}" = "$1" ]; then r_dir=${repo_dirs[$i]}; r_ref=${repo_refs[$i]}; return 0; fi
@@ -67,70 +60,90 @@ find_repo() { # sets r_dir and r_ref for a repo name; returns 1 if unknown
 }
 
 # --- dates
-today=$(date +%Y-%m-%d)
 to_epoch() {
   if date -j -f %Y-%m-%d "$1" +%s >/dev/null 2>&1; then date -j -f %Y-%m-%d "$1" +%s
   else date -d "$1" +%s 2>/dev/null; fi
 }
-now=$(to_epoch "$today")
+now=$(to_epoch "$(date +%Y-%m-%d)")
 
-# --- walk the Keywords section
 findings=0
-count=0
-in_kw=0
-lineno=0
-report() { findings=$((findings + 1)); printf '%-8s line %-4s %s\n' "$1" "$2" "$3"; }
+report() { findings=$((findings + 1)); printf '%-8s %-12s line %-4s %s\n' "$1" "$2" "$3" "$4"; }
 
-while IFS= read -r line || [ -n "$line" ]; do
-  lineno=$((lineno + 1))
-  case "$line" in
-    "## Keywords"*) in_kw=1; continue ;;
-    "## "*) in_kw=0; continue ;;
-  esac
-  [ "$in_kw" -eq 1 ] || continue
-  case "$line" in "- "*) ;; *) continue ;; esac
-  count=$((count + 1))
-
-  key=$(printf '%s' "$line" | sed -E 's/^- \*\*([^*]+)\*\*.*/\1/; t; s/^- ([^ —-]+).*/\1/')
-
-  # hints: see <repo>:<path>
-  for hint in $(printf '%s' "$line" | grep -oE 'see [A-Za-z0-9._/-]+:[^ ]+' | sed 's/^see //'); do
-    hint=$(printf '%s' "$hint" | sed -E 's/[.,;)`]+$//')
-    repo=${hint%%:*}
-    path=${hint#*:}
-    path=${path%/}
-    if ! find_repo "$repo"; then
-      report UNKNOWN "$lineno" "$key: no repo '$repo' in this workspace"
-    elif [ -z "$r_ref" ]; then
-      report NOREF "$lineno" "$key: '$repo' has no default branch to check against"
-    elif ! git -C "$r_dir" cat-file -e "$r_ref:$path" 2>/dev/null; then
-      report MISSING "$lineno" "$key: $repo:$path not on $r_ref"
-    fi
-  done
-
-  # date: the last [YYYY-MM-DD] on the line
-  d=$(printf '%s' "$line" | grep -oE '\[[0-9]{4}-[0-9]{2}-[0-9]{2}\]' | tail -1 | tr -d '[]')
-  if [ -z "$d" ]; then
-    report NODATE "$lineno" "$key: no [YYYY-MM-DD] date"
-  else
-    then_s=$(to_epoch "$d")
-    if [ -n "$then_s" ] && [ -n "$now" ]; then
-      age=$(( (now - then_s) / 86400 ))
-      [ "$age" -gt "$stale_days" ] && report STALE "$lineno" "$key: last confirmed $d ($age days ago)"
-    fi
+check_hint() { # file lineno label hint must_be_repo
+  local repo path
+  repo=${4%%:*}
+  path=${4#*:}
+  path=${path%/}
+  [ -n "$repo" ] && [ -n "$path" ] || return
+  if ! find_repo "$repo"; then
+    # a glossary `see db:orders` is plain text; a map area must name a repo
+    [ "$5" = 1 ] && report UNKNOWN "$1" "$2" "$3: no repo '$repo' in this project"
+  elif [ -z "$r_ref" ]; then
+    report NOREF "$1" "$2" "$3: '$repo' has no default branch to check against"
+  elif ! git -C "$r_dir" cat-file -e "$r_ref:$path" 2>/dev/null; then
+    report MISSING "$1" "$2" "$3: $repo:$path not on $r_ref"
   fi
-done < "$map"
+}
 
-# --- summary
-repos_desc=""
-for i in "${!repo_names[@]}"; do
-  repos_desc="$repos_desc ${repo_names[$i]}(${repo_refs[$i]:-none})"
-done
-echo "map-check: $count keyword lines, budget $budget, stale after $stale_days days"
-echo "repos:${repos_desc:- none found}"
-if [ "$count" -gt "$budget" ]; then
-  findings=$((findings + 1))
-  echo "OVER     budget by $((count - budget)) lines: merge or drop at the next /coding-done"
+summary=""
+check_file() { # name default_budget
+  local file="$root/$1" fname="$1" header budget stale_days count=0 lineno=0 section="" line label hint d then_s age
+  [ -f "$file" ] || return
+  header=$(grep -m1 -oE '<!-- *[a-z]+:[^>]*-->' "$file")
+  budget=$(printf '%s' "$header" | grep -oE 'budget=[0-9]+' | cut -d= -f2)
+  stale_days=$(printf '%s' "$header" | grep -oE 'stale_days=[0-9]+' | cut -d= -f2)
+  [ -n "$budget" ] || budget=$2
+  [ -n "$stale_days" ] || stale_days=90
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    case "$line" in "## "*) section=$line; continue ;; esac
+    case "$line" in "- "*) ;; *) continue ;; esac
+    case "$section" in "## Repos"*) continue ;; esac
+    count=$((count + 1))
+
+    # label: **Term**, or the first `code` span
+    label=$(printf '%s' "$line" | sed -E 's/^- \*\*([^*]+)\*\*.*/\1/; t; s/^- `([^`]+)`.*/\1/; t; s/^- ([^ ]+).*/\1/')
+
+    # hints: a leading `repo:path`, and any `see repo:path`
+    hint=$(printf '%s' "$line" | sed -nE 's/^- `([A-Za-z0-9._/-]+:[^`]+)`.*/\1/p')
+    [ -n "$hint" ] && check_hint "$fname" "$lineno" "$label" "$hint" 1
+    for hint in $(printf '%s' "$line" | grep -oE 'see [A-Za-z0-9._/-]+:[^ ]+' | sed 's/^see //'); do
+      hint=$(printf '%s' "$hint" | sed -E 's/[.,;)`]+$//')
+      check_hint "$fname" "$lineno" "$label" "$hint" 0
+    done
+
+    d=$(printf '%s' "$line" | grep -oE '\[[0-9]{4}-[0-9]{2}-[0-9]{2}\]' | tail -1 | tr -d '[]')
+    if [ -z "$d" ]; then
+      report NODATE "$fname" "$lineno" "$label: no [YYYY-MM-DD] date"
+    else
+      then_s=$(to_epoch "$d")
+      if [ -n "$then_s" ] && [ -n "$now" ]; then
+        age=$(( (now - then_s) / 86400 ))
+        [ "$age" -gt "$stale_days" ] && report STALE "$fname" "$lineno" "$label: last confirmed $d ($age days ago)"
+      fi
+    fi
+  done < "$file"
+
+  summary="$summary$fname: $count lines, budget $budget, stale after $stale_days days
+"
+  if [ "$count" -gt "$budget" ]; then
+    findings=$((findings + 1))
+    summary="${summary}OVER     $fname over budget by $((count - budget)) lines: merge or drop some
+"
+  fi
+}
+
+check_file MAP.md 60
+check_file GLOSSARY.md 80
+
+printf '%s' "$summary"
+if [ "${#repo_names[@]}" -gt 0 ]; then
+  desc=""
+  for i in "${!repo_names[@]}"; do desc="$desc ${repo_names[$i]}(${repo_refs[$i]:-none})"; done
+  echo "repos:$desc"
+else
+  echo "repos: none found"
 fi
 if [ "$findings" -eq 0 ]; then echo "all clear"; else echo "$findings finding(s)"; fi
 

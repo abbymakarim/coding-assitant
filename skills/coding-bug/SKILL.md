@@ -23,8 +23,8 @@ Ask for every missing **Ask** field in one message; never drip questions. Skip i
 
 ## 2. Diagnose
 
-1. Past work first (the `coding` skill): notes and journal for the feature, the error text, the IDs.
-2. Resolve names and repos via `MAP.md`. Read the default branch, not only the local branch.
+1. Glossary and map first (the `coding` skill): look up the feature's terms, pick the area.
+2. Read the default branch there, not only the local branch.
 3. Search narrow to wide: the error string or a distinctive UI string, then the call chain (UI → endpoint → handler → store). One checkout at a time. Budget: about 10 searches; past that, report what you ruled out and ask.
 4. With a good and a bad case, compare them at each hop. The first difference is the lead.
 5. Stop at the agreed scope.
@@ -34,4 +34,4 @@ Ask for every missing **Ask** field in one message; never drip questions. Skip i
 - Root cause in one or two lines, then the chain with `file:line` and any data evidence.
 - Verified vs inferred, marked. Negative findings bounded to what was searched.
 - Fix options if scope allows, smallest first.
-- Suggest `/coding-done`: a term that took a search to understand is worth a map line.
+- If you had to search past the map or ask what a word meant, add or update at most 2 lines in `MAP.md` or `GLOSSARY.md`, and say which. A trap that caused the bug is a good glossary line.
