@@ -11,11 +11,11 @@ CONTEXT
 - Use targeted reads and small command outputs. Stop at a clean point before exhausting the available context budget; report and request a fresh session if needed.
 
 Resume state
-- Repo: <repo>; branch: <branch>; base: <base sha>; working directory: <path>. Uncommitted changes from accepted tickets: <files>. Don't re-branch or reset.
+- Repo: <repo>; branch: <branch>; base: <base sha>; working directory: <path>. Initial tree: <tree ID>; preceding accepted ticket tree: <tree ID>; new pre-ticket tree: <tree ID>. Preserve existing changes. Don't re-branch or reset.
 - Baseline / last verified: <counts>. Known setup issues: <issues or none>.
 
 Scope: <Planner: write plan.md and tickets/ from the approved spec; decide nothing new | Implementor: tickets/TK-n-slug.md>.
 
 Report: <Planner: ticket index, large tickets and gaps | Implementor: ticket's Done when evidence>. Then wait for acceptance or return to the Orchestrator role.
 
-Rules: don't edit spec.md or qa-impl.md; Implementor also doesn't edit plan.md or tickets. Ask before changing approved decisions; no shared/staging/prod access without owner authorization; no commits or pushes unless requested. Use the workspace's supported editing and shell tools.
+Rules: don't edit spec.md or qa-impl.md; Implementor also doesn't edit plan.md or tickets. Ask before changing approved decisions; no shared/staging/prod access without owner authorization; no commits or pushes unless explicitly authorized. Use the workspace's supported editing and shell tools.

@@ -7,7 +7,7 @@
     {
       "name": "coding",
       "source": "./",
-      "description": "A map and a glossary for coding agents."
+      "description": "Spec-driven development with evidence-backed specs, tickets and test-first gates; optional bounded codebase map and glossary."
     }
   ]
 }

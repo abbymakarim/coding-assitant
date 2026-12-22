@@ -12,7 +12,7 @@
 #     A `see` whose prefix isn't a repo (db:orders, queue:events) is not checked.
 #   - lines older than stale_days, lines without a [YYYY-MM-DD] date
 #   - line count against each file's budget
-# Repos are folders with a .git directory; worktrees (.git file) are skipped.
+# Repos include linked worktrees with a .git file.
 # Works with macOS bash 3.2 and GNU or BSD date.
 
 fetch=0
@@ -39,6 +39,7 @@ repo_refs=()
 while IFS= read -r gitdir; do
   dir=$(dirname "$gitdir")
   if [ "$dir" = "$root" ]; then name="."; else name=${dir#"$root"/}; fi
+  [ "$(git -C "$dir" rev-parse --is-inside-work-tree 2>/dev/null)" = true ] || continue
   [ "$fetch" -eq 1 ] && git -C "$dir" fetch --quiet origin 2>/dev/null
   ref=$(git -C "$dir" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
   if [ -z "$ref" ]; then
@@ -49,7 +50,7 @@ while IFS= read -r gitdir; do
   repo_names+=("$name")
   repo_dirs+=("$dir")
   repo_refs+=("$ref")
-done < <(find "$root" -maxdepth 3 \( -name node_modules -o -name vendor -o -name .venv \) -prune -o -name .git -type d -print 2>/dev/null | sort)
+done < <(find "$root" -maxdepth 3 \( -name node_modules -o -name vendor -o -name .venv \) -prune -o -name .git -print -prune 2>/dev/null | sort)
 
 find_repo() {
   local i

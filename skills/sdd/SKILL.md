@@ -8,10 +8,14 @@ description: 'Spec-driven development workflow: interview → approved spec → 
 Every request is first sized into one tier (see **Step 0 — Size the work**): LIGHT, NORMAL, or HIGH_RISK. LIGHT takes one short file. NORMAL and HIGH_RISK take the FULL track: three phases:
 
 1. **Spec** (Orchestrator) — *what*, *why* and *how*: every uncertainty, behavior and design, settled in one decision tree; the owner approves the decision summary. → `references/spec-phase.md`
-2. **Plan** (Planner) — no new decisions: a task table and self-contained tickets (tasks grouped so one Implementor can do them together); large tickets need individual owner approval. → `references/plan-phase.md`
+2. **Plan** (Planner) — no new decisions: a task table and self-contained tickets (tasks grouped so one Implementor can do them together); large tickets need individual owner approval unless covered by an agreed limit. → `references/plan-phase.md`
 3. **Implement** (Implementors, gated by the Orchestrator) — execute the tickets test-first, with gates and review. → `references/implement-phase.md`
 
-Nothing is planned before the spec is approved. Nothing is implemented before the plan is READY and the owner has asked to build it. The gates exist because a wrong assumption is cheapest to fix at the stage where it was made.
+Nothing is planned before the spec is approved. Nothing is implemented before the plan is READY and the owner has authorized the build. Approval may be explicit at each gate or covered by the bounded mode below. The gates exist because a wrong assumption is cheapest to fix at the stage where it was made.
+
+## Approval mode
+
+Default: interactive. Optional **bounded autonomy**, only when explicitly requested: agree the target, tier ceiling, allowed behavior/defaults, risk and size limits, and permission to implement within those bounds. Record the owner's authorization in the brief or spec Decision log. Within agreed bounds, the Orchestrator may confirm the tier, close covered decisions and approve the spec/plan without repeated interruptions; checks and review still run. Stop for uncovered business decisions, changed scope, risk above the ceiling, or a new material assumption. A plan being READY never grants permission by itself. No implied permission to commit, push or deploy.
 
 ## Roles
 
@@ -31,7 +35,7 @@ Use the host's session and review tools if available. Otherwise use manually sep
 
 ## Step 0 — Size the work
 
-Before anything else, read the affected code, then propose a tier to the user with a one-line reason. The user confirms or overrides. If the tier isn't clear after a first read (e.g. you don't yet know who else calls the code, or whether a contract is involved), keep investigating before proposing — that question is usually answerable from the code. The tier decides everything after it:
+Before anything else, use available MAP.md/GLOSSARY.md as pointers and read affected code in the target worktree, then propose a tier to the user with a one-line reason. The user confirms or overrides, unless covered by an agreed autonomy boundary. If the tier isn't clear after a first read (e.g. you don't yet know who else calls the code, or whether a contract is involved), keep investigating before proposing — that question is usually answerable from the code. The tier decides everything after it:
 
 | | LIGHT | NORMAL | HIGH_RISK |
 |---|---|---|---|
@@ -80,9 +84,9 @@ Files, not chat, are the source of truth: the Planner, Implementors and reviewer
 - **Delete `impl-*.diff`** once `qa-impl.md` is reconciled; the diff lives in git.
 - Over the size cap → cut prose, not facts (tables and bullets over paragraphs).
 
-**Enforced, not just written:** run `bash <skill-dir>/assets/check.sh <feature-folder> <stage>` before each gate (`plan`, `done`; `brief` for LIGHT) and right after writing the approved `spec.md` (`spec`). Fix every FAIL before asking for approval or moving on; WARN lines are judgment calls to mention.
+**Structural validation:** run `bash <skill-dir>/assets/check.sh <feature-folder> <stage>` before each gate (`plan`, `done`; `brief` for LIGHT) and right after writing the approved `spec.md` (`spec`). Fix every FAIL before asking for approval or moving on; WARN lines are judgment calls to mention. A passing checker does not establish semantic correctness or approval.
 
-**Owner summary.** Agents read the whole file; the owner reads the **Owner summary** section at the top of `spec.md` (behavior) and `plan.md` (build approach and, at the end, the result). It is plain language with no IDs or file:line, and every fact in it must be backed by the sections below it. The plan gate presents that section; the owner authorizes implementation separately. `READY` means the plan was reviewed and any large tickets were approved, not permission to start coding. An optional board may combine plan approval and authorization to implement. The spec is approved earlier, in chat, through the interview's decision summary; `spec.md` is written only after that, and its Owner summary matches what was approved.
+**Owner summary.** Agents read the whole file; the owner reads the **Owner summary** section at the top of `spec.md` (behavior) and `plan.md` (build approach and, at the end, the result). It is plain language with no IDs or file:line, and every fact in it must be backed by the sections below it. The plan gate presents that section; the owner authorizes implementation explicitly, either at this gate or in advance. `READY` means the plan was reviewed and any large tickets were approved, not permission to start coding. An optional board may combine plan approval and authorization to implement. The spec is approved earlier through the interview's decision summary or the documented bounded authorization; `spec.md` is written only after that, and its Owner summary matches what was approved.
 
 Older feature folders may still have `tasks.md` or `technical-overview.md`; keep using them for that feature rather than migrating.
 
@@ -117,14 +121,14 @@ Sort each uncertainty first:
 
 Ask about a fact only when investigation can't settle it (the answer is outside the repo, or the evidence conflicts), saying what you checked, what you found, and why it's still open.
 
-**Budget: ≤3 rounds per open factual question** (state belief → run a check that could disprove it → update). Stop early once settled with file:line. Still open after 3 → ask, listing each round and its result.
+Investigate while each check can materially narrow the uncertainty. Stop once settled with file:line or the remaining evidence is inaccessible or unproductive; then ask with what you checked and why.
 
 ## Principles that apply to every phase
 
 - **Read before you assert.** Any statement about current code cites `file:line` you actually read. Anything else is labeled ASSUMED.
 - **Run what matters.** Reading proves what code says; running proves what it does. The one fact a risky change's safety depends on gets a script or test that runs the real code.
 - **Correctness before optimization.** Get the behavior right; performance and elegance come after.
-- **Ask the business, don't decide for it.** Product/business choices go to the user as explicit questions with options and a recommendation. Never silently pick one.
+- **Ask the business, don't decide for it.** Product/business choices go to the user with options and a recommendation unless already covered by an explicitly accepted boundary. Record delegated choices; never silently invent a requirement.
 - **Disagreement is signal.** When a reviewer or scout disagrees with you, resolve it by reading and running code, not by preference. Adopt the better answer even if it isn't yours.
 - **Never hand-edit generated code** (protobuf, mocks, generated clients). Plan for regeneration.
 - **Never run commands against shared or remote environments** (staging, prod, shared DBs) unless the user explicitly says so. Respect repo rules files (CLAUDE.md, CODING.md, etc.) — read them at the start.

@@ -20,9 +20,9 @@ At the start of a coding task:
 
 1. Look up the task's terms in `GLOSSARY.md` (grep, including aliases).
 2. Use `MAP.md` to pick the area to open.
-3. Read the code there, on the default branch. Don't search the whole project unless the map gives you nothing.
+3. Read the code there in the actual target worktree, including current local changes. Compare with the default branch only when checking released behavior or a shared baseline. Don't search the whole project unless the map gives you nothing.
 
-Lines are pointers, not facts to trust blindly: if the code says otherwise, the code wins, and you fix the line.
+Lines are pointers, not facts to trust blindly: if the code says otherwise, the code wins. Update durable pointers only for confirmed shared facts, not feature-branch experiments.
 
 ## 2. MAP.md: where things are
 
@@ -38,7 +38,7 @@ Lines are pointers, not facts to trust blindly: if the code says otherwise, the 
 - `api:migrations/` — schema changes; one file per change. [2026-12-21]
 ```
 
-- **Repos**: one line per repo found by `/coding-setup`. A folder whose `.git` is a file is a worktree: not listed, not searched.
+- **Repos**: one line per repo found by `/coding-setup`. Both normal repos and valid linked worktrees are listed.
 - **Areas**: one line per place worth knowing, as `` `<repo>:<path>` `` (repo folder name, or `.` for a single repo), what it's for, and the date it was confirmed. Not every folder: only the ones a task would otherwise have to hunt for.
 
 ## 3. GLOSSARY.md: what words mean
@@ -58,7 +58,7 @@ Lines are pointers, not facts to trust blindly: if the code says otherwise, the 
 
 - **Only what costs a search.** Never write what a file name, README, config or the code already says plainly.
 - **Write at the end of a task, not during it**, and only when you had to search past the map or ask what a word meant. At most two lines per task, across both files. Update an existing line before adding one.
-- **Fix on the spot**: a line you find wrong while working is corrected right away, whatever the task.
+- **Fix on the spot**: correct confirmed shared facts in place; a branch-only difference is not a stale shared pointer.
 - **Budget** is in each file's header. Full means merge or drop, never grow.
 - **One truth per line**: replace it when things change; never keep the old version next to it.
 - No secrets, tokens or personal data, ever.
@@ -69,7 +69,7 @@ Lines are pointers, not facts to trust blindly: if the code says otherwise, the 
 
 ## 6. Working on code
 
-- Read the **default branch** for how things work in production; a local checkout may be on a feature branch.
+- Inspect the actual target branch and working tree first; use the default branch for comparison or shared facts. Do not switch branches, discard changes, or overwrite unrelated work.
 - Read the target repo's `AGENTS.md` and README before editing.
 - Smallest change that meets the goal. Don't touch public APIs, schemas or generated files unless the task needs it.
 - Run the repo's lint and tests; report the exact commands and results. Never claim a pass you didn't run.

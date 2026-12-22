@@ -5,7 +5,7 @@ Goal: one approved `spec.md` with **behavior** (owner-agreed, every AC testable)
 ## Step 1 — Map the system before asking
 
 Settle facts per SKILL.md "Resolving uncertainty". Cover:
-1. **Inputs**: the user's material, past specs/notes for the area, repo rules and spec-folder conventions.
+1. **Inputs**: the user's material, relevant MAP.md/GLOSSARY.md entries if present (pointers, not evidence), past specs, repo rules and spec-folder conventions. Identify the actual target branch, base SHA and working-tree changes per repo; use the default branch only for shared/released behavior or comparison.
 2. **Current flow, end to end**: entry (screen/API/job) → storage → read-back; the entity's states, who can do each action, what users see.
 3. **Touch points**: every place the change lands (all repos) and everything that reads or calls those places (screens, APIs, jobs, reports, exports, other apps).
 4. **Mechanisms relied on**: jobs, status transitions, balances/credit/counters, notifications, permissions, caches. Confirm each exists and behaves as the request assumes.
@@ -20,7 +20,7 @@ Settle facts per SKILL.md "Resolving uncertainty". Cover:
 
 Open with 3–6 lines: current behavior, touch points, candidate approach, surprises. Each answer opens the decisions that hang off it.
 
-Each round: ≤5 questions, numbered across the interview (Q1, Q2…), most important first, prerequisites already answered; then wait. Per question: current behavior (when it would change), concrete options, your recommendation with a one-line reason, worded so "yes" accepts it.
+Ask only questions outside any agreed autonomy boundary. Each round: ≤5 questions, numbered across the interview (Q1, Q2…), most important first, prerequisites already answered; then wait. Per question: current behavior (when it would change), concrete options, your recommendation with a one-line reason, worded so "yes" accepts it.
 
 Topics: each lands in the summary as asked, *(from code)*, or `n/a: <reason>`.
 - **Problem & outcome**: who is hurt, what success looks like, how we'll know
@@ -42,7 +42,7 @@ Answers: a default counts only once accepted. "You decide" = accepted, marked *(
 
 - **Approach** per repo, with rejected alternatives.
 - **Contracts**: each API/proto/schema/type change pinned (fields, types, nullability, compatibility, consumers).
-- **Claims ledger**: each fact the design rests on as `VERIFIED (file:line)`, `RAN (command → result)`, `FALSE (file:line)`, or `ASSUMED`/`UNVERIFIABLE` + what was checked. FALSE → fix the design before going on.
+- **Claims ledger**: each fact the design rests on as `VERIFIED (file:line)`, `RAN (command → result)`, `FALSE (file:line)`, or `ASSUMED`/`UNVERIFIABLE` + what was checked. FALSE → revise the design, replace the contradicted claim with the corrected fact and log the rejected premise in the Decision log before going on.
 - **Safety fact** (HIGH_RISK): the one claim safety rests on, proven by a script/test running the real code (script kept outside the repo); record command and result. Can't run → UNVERIFIABLE with the reason, flagged as the main risk in the summary; approval accepts it.
 - **Sequencing & rollback**: ship order and why; HIGH_RISK adds rollback per part.
 
@@ -54,7 +54,7 @@ Show in chat:
 - One line per decision, no IDs or file:line; code-settled ones marked *(from code)*.
 - End with: "Anything wrong or missing?"
 
-A correction reopens that branch; show the summary again. **The owner's confirmation is the spec approval.** Write nothing before it.
+A correction reopens that branch; show the summary again. **The owner's confirmation is the spec approval.** In bounded autonomy, close only decisions covered by the recorded authorization; log the decisions and boundary. Write the approved spec only once those conditions hold.
 
 ## Step 3 — Write spec.md
 
@@ -65,4 +65,4 @@ From `assets/spec-template.md`, recording only what was approved (so no second r
 - `Status: APPROVED`; **Tier** line with reason; **Owner summary** = the approved decision summary.
 - ≤18 KB: tighten prose, never drop an AC, decision or claim; still over → ask the owner.
 
-Run `check.sh <folder> spec` and fix every FAIL. A gap found while writing (a rule with no clear AC, conflicting decisions) → don't fill it: ask it as an interview question and get the changed summary lines approved. Give the owner the `spec.md` path, offer the plan phase, and stop.
+Run `check.sh <folder> spec` and fix every FAIL. A gap found while writing (a rule with no clear AC, conflicting decisions) → don't fill it: ask it as an interview question and get the changed summary lines approved. Give the owner the `spec.md` path and offer the plan phase; continue only if planning is already authorized.

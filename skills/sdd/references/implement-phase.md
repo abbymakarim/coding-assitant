@@ -7,7 +7,7 @@ Output: working, tested changes on a feature branch per repo, a diff review (HIG
 
 ## Step 1 — Preflight (Implementor, first run in a repo)
 
-1. Clean working tree on the feature branch the brief names (named after the spec folder unless the owner says otherwise). Dirty tree → stop and ask; never touch the owner's uncommitted work.
+1. Use the target branch/worktree recorded in the spec. Inspect `git status --short --untracked-files=all`. Preserve unrelated owner changes; use an isolated worktree from the agreed base if suitable, or ask before touching overlapping dirty files. Record the initial code baseline. Before **each** ticket record a fresh tree snapshot (below), including accepted prior tickets. Never reset the owner's work.
 2. **Baseline**: run the ticket's test/lint/build commands before any change and report pre-existing failures. The Orchestrator records them in `plan.md` under **Tasks → Baseline**; without it a regression can't be told from an old failure.
 
 ## Step 2a — Implement, test first (Implementor)
@@ -33,9 +33,10 @@ LIGHT: no sessions; mark tasks `IN_PROGRESS` yourself so the state survives.
 ## Step 3 — Gate every ticket (Orchestrator)
 
 - Rerun the ticket's acceptance checks and the repo's relevant suite and build/lint; compare with the baseline. Don't rely on the report alone.
-- `git diff --stat`: every changed file is in the ticket's **Where** (or its generated output). Anything else is scope creep: send it back.
+- Compare pre-ticket and post-ticket code snapshots: `git diff --name-status <before> <after>` and `git diff --stat <before> <after>`, plus `git status --short --untracked-files=all`. Every changed code file must be in **Where** or listed generated output. Review SDD artifacts separately; do not hide unrelated files. Record the before/after tree IDs in the ticket index.
+- Snapshots: run `bash <skill-dir>/assets/snapshot.sh` from the repo root before work and after verification. It captures tracked and nonignored untracked changes in a temporary Git index, without changing HEAD, the real index or files. Keep IDs in the plan (LIGHT: brief). If the owner explicitly authorized one local checkpoint commit per ticket, record the commit too; never include unrelated work. If a snapshot is no longer available on resume, stop and re-establish a verified baseline rather than guessing.
 - Read the risky hunks yourself (queries, access checks, money/credit, contracts, concurrency) against **Edge cases & errors**, and check readability against the repo's conventions.
-- **Pass** → mark `DONE` with evidence (failing-before line, passing-after command) and reply "accepted, go TK-n". Leave changes uncommitted until the owner asks for a commit.
+- **Pass** → mark `DONE` with evidence (failing-before line, passing-after command) and reply "accepted, go TK-n". Leave changes uncommitted unless the owner explicitly authorized local ticket commits.
 - **Fail or BLOCKED** → Step 4.
 
 LIGHT: the same checks on your own work.
@@ -51,13 +52,13 @@ Mark blocked tasks `BLOCKED: <reason>` in the table so the state survives the se
 
 NORMAL and LIGHT: no reviewer; self-review the full diff in Step 6 against the ACs, other callers of changed code, and boundary conditions.
 
-HIGH_RISK: when all tickets in a repo are `DONE`, ask an independent reviewer to inspect that repo's uncommitted working-tree diff against `<path>/spec.md` and that repo's tickets. Use an available review skill (e.g. `pr-review`) or a fresh agent session; review locally, never post. If neither is available, do a separate self-review and record that it was not independent.
+HIGH_RISK: when all tickets in a repo are `DONE`, ask an independent reviewer to inspect that repo's full initial-to-final snapshot diff against `<path>/spec.md` and that repo's tickets. Use an available review skill (e.g. `pr-review`) or a fresh agent session; review locally, never post. If neither is available, do a separate self-review and record that it was not independent.
 
 Record each verified finding in `<path>/qa-impl.md` as fixed or rejected with a reason. **A MAJOR or BLOCKER needs a run behind it**: a command and the output showing the wrong behavior; if the reviewer gave none, write and run one before deciding. A "core test passes with the fix reverted" finding: revert just the fix locally, run the test, restore. Accepted findings go to an Implementor as an amended or new ticket, then back through Step 3.
 
 ## Step 6 — Sign-off (Orchestrator)
 
-Work from `qa-impl.md` (HIGH_RISK), `git diff --stat`, and the hunks touching contracts, money/auth or concurrency. Confirm:
+Work from `qa-impl.md` (HIGH_RISK), `git diff --stat <initial-tree> <final-tree>`, and the hunks touching contracts, money/auth or concurrency. Confirm:
 - Every AC is covered by a passing test (with failing-before evidence) or an explicit manual check.
 - Matches the spec's Design and the tickets; deviations are in the decision log with a reason.
 - With 2+ repos: both sides of each contract match, and the deploy order is recorded.

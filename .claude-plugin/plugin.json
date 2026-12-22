@@ -1,7 +1,7 @@
 {
   "name": "coding",
-  "version": "0.2.0",
-  "description": "A map and a glossary for coding agents: MAP.md says where things are, GLOSSARY.md says what the project's words mean, both checked against each repo's default branch. The agent reads the map, then the code.",
+  "version": "0.3.0",
+  "description": "Spec-driven development with evidence-backed specs, tickets and test-first gates; optional bounded codebase map and glossary.",
   "author": {
     "name": "abbymakarim"
   },

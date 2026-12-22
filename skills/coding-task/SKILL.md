@@ -19,8 +19,8 @@ State your understanding in one line, and for a change the boundary (files in, f
 
 ## 2. Work
 
-1. Look up the terms in `GLOSSARY.md`, pick the area from `MAP.md`, read the code there on the default branch (the `coding` skill).
-2. Search narrow to wide: a distinctive string, then the call chain (UI → endpoint → handler → store). About 10 searches; past that, report what you ruled out and ask.
+1. Look up the terms in `GLOSSARY.md`, pick the area from `MAP.md`, read the code there in the target worktree (the `coding` skill).
+2. Search narrow to wide: a distinctive string, then the call chain (UI → endpoint → handler → store). Keep searching while each step can narrow the answer; ask only once evidence runs out or progress stalls, with what you ruled out.
 3. **Change**: smallest change that meets "done when"; run lint and tests.
    **Bug**: compare the good and bad case at each hop, the first difference is the lead; diagnose unless asked to fix.
    **Question**: claim → source → verified or inferred; stop when it's answered.

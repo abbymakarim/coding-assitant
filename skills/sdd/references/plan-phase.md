@@ -17,14 +17,14 @@ One row per small, testable change: dependencies, ACs covered (ranges like `AC-1
 
 ## Step 3 — Group into tickets
 
-Merge tasks when all hold: same repo and branch/PR; same code area or a direct dependency; ≤5 files and ≤300 changed lines. Order by dependency: the contract-pinning ticket first, consumers in parallel against the pinned contract. A single task over the limit is a **large** ticket: split it, or get owner approval (Step 5).
+Merge tasks when all hold: same repo and branch/PR; same code area or a direct dependency; ≤5 files and ≤300 changed lines. Order by dependency: the contract-pinning ticket first, consumers in parallel against the pinned contract. A single task over the limit is a **large** ticket: split it, or get owner approval (Step 5), including explicitly agreed size boundaries.
 
 ## Step 4 — Write tickets
 
 From `assets/ticket-template.md`:
 - **Why**: the problem + ACs delivered (AC text copied).
 - **What**: exact behavior and rules, with numbers.
-- **Where**: files with line ranges, re-read now on the ticket's start branch (remote default unless the spec says otherwise), plus the pattern to copy (`file:line`). Code a predecessor ticket creates → cite that ticket and the pinned contract.
+- **Where**: files with line ranges, re-read now on the ticket's start branch (the recorded target branch/worktree, including relevant local changes), plus the pattern to copy (`file:line`). Code a predecessor ticket creates → cite that ticket and the pinned contract.
 - **How**: steps per task; contract fields with exact names and types.
 - **Edge cases & errors**: each spec case this ticket touches, its handling, and the test proving it.
 - **Tasks**: the test to write first (or the `no test` reason + check), its command, and what it fails on before the change.
@@ -39,5 +39,5 @@ Self-check: an Implementor holding only this file has nothing left to decide. Fi
 
 **Orchestrator:** review the tickets against the spec (every AC covered, each ticket complete, files and patterns real, nothing left to decide); send fixes back until it holds. Then:
 - **Optional board items** (started from a compatible SDD board): leave plan Status DRAFT; the board's Approve sets READY (`herdr.md`, Board messages). Large tickets still need the owner's approval below first.
-- **No large tickets** → `Status: READY`, show the owner the Owner summary, ask for authorization to implement, stop.
-- **Large tickets** → ask the owner to approve each (Why, What, Edge cases in a few plain lines, why it can't split); wait. Rejected → the Planner splits it and reruns the check, and you show the changed Owner summary (or back to Step 1 if splitting needs a spec change). `READY` only once all are approved. Ask for authorization to implement, then stop.
+- **No large tickets** → `Status: READY`, show the owner the Owner summary, if implementation is already authorized within the agreed boundary, continue; otherwise ask and wait.
+- **Large tickets** → for each not already covered by the agreed size boundary, ask the owner to approve it (Why, What, Edge cases, why it can't split); wait only for outstanding approvals. Rejected → the Planner splits it and reruns the check, and you show the changed Owner summary (or back to Step 1 if splitting needs a spec change). `READY` only once all are approved. Continue only when implementation is authorized; otherwise ask and wait.

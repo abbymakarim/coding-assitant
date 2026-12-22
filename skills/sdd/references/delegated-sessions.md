@@ -22,7 +22,7 @@ Use the workspace's actual root, selected repositories, base branches and tool c
 - One ticket per run; one writer per repo at a time. Use the assigned repo and branch/worktree without resetting other changes. Follow dependency order.
 - Read the ticket, applicable workspace/repo rules, and only the code and tests needed for the ticket. Use targeted reads. Stop at a clean point before exhausting the host's context budget; report and request a fresh session if needed.
 - Before assigning a ticket that changes a shared rule, recheck callers on the actual target branch. New callers or behavior gaps may need an owner decision.
-- Report task IDs, files, failing-first evidence and passing verification. Wait for the Orchestrator to gate the ticket before starting another.
+- Report task IDs, pre/post snapshot IDs, files, failing-first evidence and passing verification. Wait for the Orchestrator to gate the ticket before starting another.
 
 ## Communication and resume
 

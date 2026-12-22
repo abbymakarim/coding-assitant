@@ -10,7 +10,7 @@ Run from the project root: the folder that holds the repo or repos. Change nothi
 
 ## 1. Find the repos
 
-- A folder with a `.git` **directory** is a repo. A `.git` **file** means a worktree: skip it.
+- Find both normal repos and worktrees (a `.git` directory or file); confirm with `git rev-parse --is-inside-work-tree`.
 - Look at the root and two levels down.
 - For each repo: its stack from what's visible (`package.json`, `go.mod`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `Gemfile`, …) and its default branch (`git symbolic-ref --short refs/remotes/origin/HEAD`).
 

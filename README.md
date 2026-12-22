@@ -1,15 +1,36 @@
-# coding-assistant: a map and a glossary for coding agents
+# coding-assistant: spec-driven development for coding agents
 
-The code is the source of truth, and rereading it is fine. What wastes time is searching the whole project to find the right place, or guessing what a word means in this codebase. This pack gives an agent two small files that fix exactly that, and nothing else:
+Stop your agent from building the wrong thing. **SDD** resolves behavior and edge cases before coding, turns the agreed specification into executable tickets, and verifies each change against real evidence. It is designed for everyday changes as well as risky multi-repo backend work, and works across coding agents.
 
-- **MAP.md**: where things are.
-- **GLOSSARY.md**: what the project's words mean, and where each one lives.
+An optional companion skill maintains a small **MAP.md** (where things are) and **GLOSSARY.md** (what project terms mean). Use either independently; SDD can consult both during discovery without requiring them. It's the coding companion to [personal-assistant](https://github.com/abbymakarim/personal-assistant).
 
-No notes, no logs, no history to bloat. The agent reads the map, opens the code, and works. It works for one repo, a monorepo, or a folder of many repos.
+## SDD: spec-driven development
 
-It also ships **`sdd`**, a spec-driven development skill for larger changes: size the work, agree a spec, let a Planner write tickets, and build them test first behind approval gates. See [SDD](#sdd-spec-driven-development) below.
+`/sdd` takes a change from request to sign-off. Every request is sized first: **LIGHT** stays in one session with one `brief.md`; **NORMAL** and **HIGH_RISK** run three phases (Spec, Plan, Implement), with Orchestrator, Planner and Implementor roles. Use separate sessions when possible, or switch roles explicitly in one session. Interactive approval is the default; explicitly agreed bounded autonomy can avoid repeated prompts without inventing requirements. Each ticket is verified against its own snapshot, including new files; no commit or push is required. Files in the feature folder are the source of truth, and `assets/check.sh` must pass before every gate.
 
-It's the coding companion to [personal-assistant](https://github.com/abbymakarim/personal-assistant), which remembers *you*. Each works alone; together they never share files.
+```mermaid
+flowchart TD
+    A[Read code and size work] --> B{Risk tier}
+    B -->|LIGHT| C[Brief and acceptance check]
+    C --> D[Owner approves brief]
+    D --> E[Test-first implementation and sign-off]
+    B -->|NORMAL or HIGH_RISK| F[Map system and clarify decisions]
+    F --> G[Owner approves decision summary]
+    G --> H[Write approved spec]
+    H --> I[Planner creates tasks and tickets]
+    I --> J[Orchestrator reviews plan]
+    I -->|Spec gap| F
+    J --> K[Owner authorizes implementation]
+    K --> L[Implement tickets test-first]
+    L --> M[Verify each ticket and review diff]
+    M --> N[Report result and sign off]
+```
+
+No session manager is required. The workflow uses portable Markdown files and a Bash checker. Herdr and its SDD board are optional integrations ([original Claude/Herdr diagram](docs/sdd-flow.png)); native agent delegation, manual handoffs and a single-session fallback are supported.
+
+**See it in action:** [subscription renewal example](examples/renewal/README.md) — illustrative decisions, spec, tickets, implementation and executable tests.
+
+The Bash checker validates structure and traceability, not semantic truth. Run the regression suite with `bash tests/run.sh`.
 
 ---
 
@@ -45,17 +66,19 @@ It's the coding companion to [personal-assistant](https://github.com/abbymakarim
 ## How it works
 
 1. **Before searching**, the agent looks up the task's terms in the glossary and picks the area from the map.
-2. **It reads the code there**, on the default branch, not a local feature branch. The code always wins: if it disagrees with a line, the line gets fixed.
+2. **It reads the code there**, in the target worktree; the default branch is for shared or released behavior. The code always wins: correct shared pointers only when the underlying shared fact is confirmed to be wrong.
 3. **At the end of the task**, and only if it had to search past the map or ask what a word meant, it adds or updates **at most two lines** across both files, and says which. Most tasks add nothing.
 
 Never written down: anything a file name, README, config or the code already says plainly. Derived facts go stale; the code doesn't.
 
 ## map-check
 
+Set `CODING_SKILL_DIR` to the installed `coding` skill directory (for a clone, use its absolute `skills/coding` path).
+
 ```bash
-~/.claude/skills/coding/scripts/map-check            # from the project root
-~/.claude/skills/coding/scripts/map-check --fetch    # git fetch every repo first
-~/.claude/skills/coding/scripts/map-check --strict   # exit 1 on findings (CI, hooks)
+bash "$CODING_SKILL_DIR/scripts/map-check"             # from project root
+bash "$CODING_SKILL_DIR/scripts/map-check" --fetch     # fetch repos first
+bash "$CODING_SKILL_DIR/scripts/map-check" --strict    # exit 1 on findings
 ```
 
 ```
@@ -68,34 +91,10 @@ repos: api(origin/main) web(origin/main)
 3 finding(s)
 ```
 
-- Finds repos by their `.git` directory and skips worktrees (a `.git` file).
+- Finds normal repositories and linked worktrees (a `.git` directory or file).
 - Checks every `<repo>:<path>` on that repo's default branch. A map area must name a real repo; a glossary `see` with another prefix (`db:`, `queue:`) is treated as plain text.
 - Flags stale and undated lines, and files over budget. It only reports.
 - Plain bash; macOS bash 3.2 and GNU or BSD `date`.
-
-## SDD: spec-driven development
-
-`/sdd` takes a change from request to sign-off. Every request is sized first: **LIGHT** stays in one session with one `brief.md`; **NORMAL** and **HIGH_RISK** run three phases (Spec, Plan, Implement), with Orchestrator, Planner and Implementor roles. Use separate sessions when possible, or switch roles explicitly in one session. The owner approves the spec and any large tickets, authorizes implementation, and receives the final sign-off. Files in the feature folder are the source of truth, and `assets/check.sh` must pass before every gate.
-
-```mermaid
-flowchart TD
-    A[Read code and size work] --> B{Risk tier}
-    B -->|LIGHT| C[Brief and acceptance check]
-    C --> D[Owner approves brief]
-    D --> E[Test-first implementation and sign-off]
-    B -->|NORMAL or HIGH_RISK| F[Map system and clarify decisions]
-    F --> G[Owner approves decision summary]
-    G --> H[Write approved spec]
-    H --> I[Planner creates tasks and tickets]
-    I --> J[Orchestrator reviews plan]
-    I -->|Spec gap| F
-    J --> K[Owner authorizes implementation]
-    K --> L[Implement tickets test-first]
-    L --> M[Verify each ticket and review diff]
-    M --> N[Report result and sign off]
-```
-
-No session manager is required. The workflow uses portable Markdown files and a Bash checker. Herdr and its SDD board are optional integrations ([original Claude/Herdr diagram](docs/sdd-flow.png)); native agent delegation, manual handoffs and a single-session fallback are supported.
 
 ---
 
@@ -122,7 +121,7 @@ cd coding-assitant
 
 ### Then, per Claude Code project
 
-Open Claude Code at the project root and run `/coding-setup`. It lists the repos, sketches the obvious top-level areas it can see, creates an empty glossary, and adds a few lines to `AGENTS.md` (plus `@AGENTS.md` in `CLAUDE.md`).
+For SDD alone, run `/sdd`. For optional project memory, open Claude Code at the project root and run `/coding-setup`. It lists the repos, sketches the obvious top-level areas it can see, creates an empty glossary, and adds a few lines to `AGENTS.md` (plus `@AGENTS.md` in `CLAUDE.md`).
 
 ### Other agents
 

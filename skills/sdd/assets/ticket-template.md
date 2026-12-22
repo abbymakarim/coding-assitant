@@ -40,5 +40,5 @@ Pattern to follow: `<path:line>` — <what to copy from it>.
 - <Other limits.>
 
 ## Done when
-- `<command>` passes; `<lint/build command>` passes; `git diff --stat` shows only the files in **Where**.
-- Report: task IDs, files changed, failing-before line, passing-after command. If anything here doesn't match the code, or a case isn't covered, stop and ask the orchestrator; don't decide it yourself.
+- `<command>` passes; `<lint/build command>` passes; the pre-ticket to post-ticket snapshot diff shows only **Where** (or listed generated output), including new files.
+- Report: task IDs, snapshot IDs, files changed, failing-before line, passing-after command. If anything here doesn't match the code, or a case isn't covered, stop and ask the orchestrator; don't decide it yourself.

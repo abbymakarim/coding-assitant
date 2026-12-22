@@ -103,11 +103,24 @@ fi
 s="$dir/spec.md"
 p="$dir/plan.md"
 skipped=0
-[ -f "$p" ] && grep -q 'Spec: skipped by owner' "$p" && skipped=1
+[ -f "$p" ] && grep -q 'Spec: skipped by owner' "$p" && [ "$stage" != spec ] && skipped=1
 
 if [ $skipped -eq 0 ]; then
   if [ ! -f "$s" ]; then fail "spec.md missing"; else
     check_status "$s" APPROVED
+    # Match the actual scaffold, not arbitrary angle brackets in code/types.
+    template="$(dirname "$0")/spec-template.md"
+    if [ -f "$template" ]; then
+      markers=$(sed -E 's/<!--.*-->//g' "$template" | grep -oE '<[^<>]+>' | sort -u)
+      body=$(sed -E 's/<!--.*-->//g' "$s")
+      while IFS= read -r marker; do
+        [ -n "$marker" ] || continue
+        if printf '%s\n' "$body" | grep -Fq -- "$marker"; then
+          fail "spec.md still has template placeholder $marker"
+          break
+        fi
+      done <<< "$markers"
+    fi
     require_section "$s" "Owner summary"
     require_section "$s" "Acceptance criteria"
     require_section "$s" "Decision log"
@@ -119,11 +132,24 @@ if [ $skipped -eq 0 ]; then
       grep -q -E '^### Claims ledger' "$s" || fail "spec.md: Design has no '### Claims ledger'"
       grep -q -E '\|[^|]*ASSUMED[^|]*\|' "$s" && warn "spec claims ledger still has ASSUMED claims: each needs what was checked, and the owner saw it in the decision summary"
     fi
-    grep -q -E 'AC-[0-9]+' "$s" || fail "spec.md has no AC-n acceptance criteria"
+    awk '/^## / { in_ac=($0 ~ /^## Acceptance criteria/); next } in_ac && /AC-[0-9]+/ && !/^[[:space:]]*<!--/ {found=1} END {exit !found}' "$s" || fail "spec.md has no AC-n acceptance criteria"
     oq=$(awk '/^## /{f=($0 ~ /^## Open questions/); next} f && /^[[:space:]]*- /' "$s" | grep -c -v -i -E '^[[:space:]]*- *(none|n/a)\.?[[:space:]]*$')
     [ "$oq" -gt 0 ] && fail "spec.md has $oq open question(s): close them in the interview (Step 2) and log the answers in the Decision log"
   fi
 fi
+
+# A contradicted premise must be corrected, not just carried into approval.
+check_claims() {
+  awk -F'|' '/^\|[[:space:]]*[*`]*C-[0-9]+/ {
+    status=$4; gsub(/[*`]/, "", status); gsub(/^[[:space:]]+|[[:space:]]+$/, "", status)
+    if (status ~ /^FALSE([[:space:](]|$)/) print $2
+  }' "$1"
+}
+for ledger in "$s" "$p"; do
+  [ -f "$ledger" ] || continue
+  false_claims=$(check_claims "$ledger")
+  [ -z "$false_claims" ] || fail "$(basename "$ledger"): unresolved FALSE claim(s): $false_claims"
+done
 
 if [ "$stage" = spec ]; then
   echo "---"; [ $fails -eq 0 ] && echo "PASS ($stage)" || echo "$fails FAIL ($stage)"
@@ -139,7 +165,7 @@ else
   require_section "$p" "Tasks"
 
   # Tier and design live in spec.md (legacy: plan.md).
-  if [ $legacy -eq 1 ]; then dfile="$p"; check_cap "$p" $LEGACY_PLAN_CAP; else dfile="$s"; check_cap "$p" $PLAN_CAP; fi
+  if [ $legacy -eq 1 ]; then dfile="$p"; check_cap "$p" $LEGACY_PLAN_CAP; else dfile="$s"; [ "$skipped" -eq 1 ] && dfile="$p"; check_cap "$p" $PLAN_CAP; fi
   tier=$(grep -m1 -oE '\*\*(Tier|Mode):\*\*[[:space:]]*(NORMAL|HIGH_RISK)' "$dfile" 2>/dev/null | grep -oE 'NORMAL|HIGH_RISK')
   if [ -z "$tier" ]; then
     fail "$(basename "$dfile"): no **Tier:** NORMAL|HIGH_RISK line"
@@ -174,10 +200,15 @@ else
     if [ -z "$rows" ]; then
       fail "no task rows (| T-n | ...) found"
     else
-      covered=$(echo "$rows" | covered_acs | sort -u)
+      # Current task table Covers is column 4; legacy layouts may differ.
+      if [ "$legacy" -eq 1 ]; then
+        covered=$(printf '%s\n' "$rows" | covered_acs | sort -u)
+      else
+        covered=$(printf '%s\n' "$rows" | awk -F'|' '{print $5}' | covered_acs | sort -u)
+      fi
       missing=""
-      for ac in $(grep -oE 'AC-[0-9]+[a-z]?' "$s" | sort -u); do
-        echo "$covered" | grep -q -x -E "$ac|${ac%[a-z]}" || missing="$missing $ac"
+      for ac in $(awk '/^## /{f=($0 ~ /^## Acceptance criteria/); next} f' "$s" | grep -oE 'AC-[0-9]+[a-z]?' | sort -u); do
+        echo "$covered" | grep -q -x -F "$ac" || missing="$missing $ac"
       done
       [ -z "$missing" ] || fail "ACs with no task row:$missing"
     fi
@@ -191,10 +222,26 @@ fi
 
 # --- done ---------------------------------------------------------------------------
 if [ -f "$p" ]; then
-  grep -q -E 'Run status:\*\*[[:space:]]*(DONE|PARTIAL)' "$p" || fail "plan.md: Run status is not DONE or PARTIAL"
-  open=$(cat "$p" "$dir/tasks.md" 2>/dev/null | grep -E '^\|[[:space:]]*T-[0-9]+' \
-    | grep -E '\|[[:space:]]*(TODO|IN_PROGRESS)[^|]*\|[[:space:]]*$' | grep -oE 'T-[0-9]+' | tr '\n' ' ')
-  [ -z "$open" ] || fail "tasks still TODO/IN_PROGRESS: $open"
+  run=$(grep -m1 -E '\*\*Run status:\*\*' "$p" | sed -E 's/.*\*\*Run status:\*\*[[:space:]]*//' | awk '{print $1}')
+  case "$run" in DONE|PARTIAL) ;; *) fail "plan.md: Run status is not DONE or PARTIAL" ;; esac
+  rows=$(cat "$p" "$dir/tasks.md" 2>/dev/null | grep -E '^\|[[:space:]]*T-[0-9]+')
+  [ -n "$rows" ] || fail "no task rows found"
+  # Last non-empty cell is the status in current and older tables.
+  nonterminal() {
+    awk -F'|' -v run="$run" 'NF>1 {
+      status=$NF; if (status ~ /^[[:space:]]*$/) status=$(NF-1)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", status)
+      if (status !~ /^DONE($|[[:space:]]*\(|:)/ && !(run=="PARTIAL" && status ~ /^BLOCKED:[[:space:]]*[^[:space:]]/)) print $2 " (" status ")"
+    }'
+  }
+  invalid=$(printf '%s\n' "$rows" | nonterminal)
+  [ -z "$invalid" ] || fail "tasks not terminal for $run: $invalid"
+  tickets=$(grep -E '^\|[[:space:]]*(\[)?TK-[0-9]+' "$p")
+  invalid=$(printf '%s\n' "$tickets" | nonterminal)
+  [ -z "$invalid" ] || fail "tickets not terminal for $run: $invalid"
+  if [ "$run" = PARTIAL ] && ! printf '%s\n%s\n' "$rows" "$tickets" | grep -q 'BLOCKED:'; then
+    fail "PARTIAL run must identify blocked work and reasons"
+  fi
   if grep -q -E '\*\*(Tier|Mode):\*\*[[:space:]]*HIGH_RISK' "$p" "$s" 2>/dev/null; then
     [ -f "$dir/qa-impl.md" ] || fail "HIGH_RISK feature has no qa-impl.md"
   fi

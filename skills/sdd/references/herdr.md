@@ -26,9 +26,9 @@ Start the Planner with the command above from the actual workspace root once the
 ## Board messages
 - The SDD board sends the owner's decisions as one prompt line: `[SDD board] <ACTION> <feature-folder>[: <comment>]`.
 - Board items: after your plan review keep plan Status DRAFT with `check.sh plan` passing; the board shows it for approval, and its Approve is the plan gate (`plan-phase.md` Step 5). Get large tickets approved in the terminal first.
-- `PLAN_APPROVED`: for each repo the plan touches, create or reuse its worktree. Name slug = folder name without the date; `<base>` = origin's default branch (`git -C <repo-dir> remote show origin`, line `HEAD branch`; use the ticket's base if specified).
-  1. `git -C <repo-dir> fetch origin <base>`
-  2. `git -C <repo-dir> worktree add -b feat/<name-slug> ../<repo-dir-name>-<name-slug> origin/<base>`
+- `PLAN_APPROVED`: for each repo the plan touches, create or reuse its worktree. Name slug = folder name without the date; `<base>` = recorded target base SHA or ref from the spec; do not silently replace it with origin/main. If the target includes local changes, preserve them and agree where to work.
+  1. Verify the recorded base exists locally; fetch only if a remote ref is needed.
+  2. `git -C <repo-dir> worktree add -b feat/<name-slug> ../<repo-dir-name>-<name-slug> <base>`
   3. If the new branch has a configured upstream and the workspace uses local-only feature branches, unset it with `git -C <worktree> branch --unset-upstream`.
   An existing folder of that name is reused, never reset. Then set plan Status READY and start the first Implementor: `herdr-sdd session <feature-folder> implementor <worktree> --brief <brief-file> --label TK-<n>` (absolute paths).
 - `PLAN_CHANGES: <comment>`: log it as an owner decision, send it to the Planner (start it again with `herdr-sdd session` if gone), re-review, keep DRAFT.
