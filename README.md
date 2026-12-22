@@ -75,11 +75,27 @@ repos: api(origin/main) web(origin/main)
 
 ## SDD: spec-driven development
 
-`/sdd` takes a change from request to sign-off. Every request is sized first: **LIGHT** stays in one session with one `brief.md`; **NORMAL** and **HIGH_RISK** run three phases (Spec, Plan, Implement), each in its own Claude session (Orchestrator, Planner, Implementors). The owner approves at the yellow gates: the decision summary, the plan (plus any large ticket), and the final sign-off. Files in the feature folder are the source of truth, and `assets/check.sh` must pass before every gate.
+`/sdd` takes a change from request to sign-off. Every request is sized first: **LIGHT** stays in one session with one `brief.md`; **NORMAL** and **HIGH_RISK** run three phases (Spec, Plan, Implement), with Orchestrator, Planner and Implementor roles. Use separate sessions when possible, or switch roles explicitly in one session. The owner approves the spec and any large tickets, authorizes implementation, and receives the final sign-off. Files in the feature folder are the source of truth, and `assets/check.sh` must pass before every gate.
 
-![SDD skill flow: sizing, spec, plan and implement phases across Owner, Orchestrator, Planner and Implementor lanes](docs/sdd-flow.png)
+```mermaid
+flowchart TD
+    A[Read code and size work] --> B{Risk tier}
+    B -->|LIGHT| C[Brief and acceptance check]
+    C --> D[Owner approves brief]
+    D --> E[Test-first implementation and sign-off]
+    B -->|NORMAL or HIGH_RISK| F[Map system and clarify decisions]
+    F --> G[Owner approves decision summary]
+    G --> H[Write approved spec]
+    H --> I[Planner creates tasks and tickets]
+    I --> J[Orchestrator reviews plan]
+    I -->|Spec gap| F
+    J --> K[Owner authorizes implementation]
+    K --> L[Implement tickets test-first]
+    L --> M[Verify each ticket and review diff]
+    M --> N[Report result and sign off]
+```
 
-The Herdr steps (`herdr-sdd session`, the SDD board's messages) assume that setup is installed; without it, briefs are pasted into new sessions by hand.
+No session manager is required. The workflow uses portable Markdown files and a Bash checker. Herdr and its SDD board are optional integrations ([original Claude/Herdr diagram](docs/sdd-flow.png)); native agent delegation, manual handoffs and a single-session fallback are supported.
 
 ---
 
@@ -94,7 +110,7 @@ The Herdr steps (`herdr-sdd session`, the SDD board's messages) assume that setu
 
 Plugin skills are namespaced, e.g. `/coding:coding-setup`.
 
-### With the install script
+### With the Claude Code install script
 
 ```bash
 git clone https://github.com/abbymakarim/coding-assitant.git
@@ -104,13 +120,13 @@ cd coding-assitant
 ./install.sh --force      # replace an older install
 ```
 
-### Then, per project
+### Then, per Claude Code project
 
 Open Claude Code at the project root and run `/coding-setup`. It lists the repos, sketches the obvious top-level areas it can see, creates an empty glossary, and adds a few lines to `AGENTS.md` (plus `@AGENTS.md` in `CLAUDE.md`).
 
 ### Other agents
 
-Plain markdown and one bash script. Any agent that reads `AGENTS.md` follows the snippet; point it at `skills/coding/SKILL.md` for the full rules.
+Use your agent's SKILL.md installation mechanism or point it at the relevant `skills/<name>/SKILL.md` (including `coding-setup` for setup and `sdd` for SDD). Run `coding-setup` in your project to create the portable `AGENTS.md` pointer. The SDD workflow needs local file access and Bash for `assets/check.sh`; role handoffs use whatever session tools are available.
 
 ## Use
 

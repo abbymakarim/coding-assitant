@@ -12,7 +12,7 @@ Settle facts per SKILL.md "Resolving uncertainty". Cover:
 5. **Ownership**: owning service/team per touch point, contracts/protos crossing boundaries, generated code. Re-check the tier (SKILL.md Step 0).
 6. **Data shape**: nulls, multi-valued data (a user in 2 groups), legacy rows, data the bug already broke. Use code, schema, migrations, fixtures; shared/prod data only if the user says so.
 7. **Candidate design**: changes per repo, contract changes, ship order. Walk the request through it; every choice the build forces becomes a question.
-8. **Scouts** (HIGH_RISK, 2+ repos or a contract consumed in another repo): one read-only subagent per repo, max 4, in parallel (more repos → scout the 4 with most touch points, check the rest yourself). Brief: the request, its repo, the claims touching it. Job: *disprove these claims; list every caller/consumer of what changes (endpoints, payloads, tables, events, generated types, cached queries) with file:line; read-only; ≤1 page.* Verify findings before acting. Failed or empty scout → check that repo yourself.
+8. **Scouts** (HIGH_RISK, 2+ repos or a contract consumed in another repo): one read-only subagent per repo, max 4, in parallel (more repos → scout the 4 with most touch points, check the rest yourself). Brief: the request, its repo, the claims touching it. Job: *disprove these claims; list every caller/consumer of what changes (endpoints, payloads, tables, events, generated types, cached queries) with file:line; read-only; ≤1 page.* Verify findings before acting. Unavailable, failed or empty scout → check that repo yourself.
 
 **Done when** every claim has `file:line` or is ASSUMED with what was checked, no code-answerable question remains, and you have a seed question list.
 

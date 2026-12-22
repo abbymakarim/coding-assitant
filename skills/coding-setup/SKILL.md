@@ -24,7 +24,7 @@ Skip any that exist, and say so.
 ## 3. Point to them
 
 - `AGENTS.md` exists → append `templates/AGENTS-snippet.md` unless a `## Project map` section is there. Otherwise create `AGENTS.md` with a heading and the snippet.
-- `CLAUDE.md` exists and doesn't import it → add `@AGENTS.md` at the top. No `CLAUDE.md` → create one with only `@AGENTS.md`.
+- When using Claude Code or an existing `CLAUDE.md`, add `@AGENTS.md` at the top if absent (create the file only for Claude Code). For other agents, use their existing project-rule mechanism if needed; do not create unrelated tool-specific files.
 
 ## 4. Report
 

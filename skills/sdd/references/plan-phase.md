@@ -2,7 +2,7 @@
 
 Run by the **Planner** session (Steps 1–4 and the first part of 5); the Orchestrator briefs it (`delegated-sessions.md`), answers its questions, and signs off.
 
-In: `spec.md` with `Status: APPROVED` (Design included); otherwise stop and tell the Orchestrator. Out: `plan.md` (task table + ticket index) and `tickets/TK-<n>-<slug>.md`, `READY`. No new decisions here; the Planner never edits `spec.md`.
+In: `spec.md` with `Status: APPROVED` (Design included); otherwise stop and tell the Orchestrator. Out: `plan.md` (task table + ticket index) and `tickets/TK-<n>-<slug>.md`, marked `READY` by the Orchestrator after review and applicable approval. No new decisions here; the Planner never edits `spec.md`.
 
 ## Step 1 — Check the input
 
@@ -38,6 +38,6 @@ Self-check: an Implementor holding only this file has nothing left to decide. Fi
 **Planner:** write `plan.md` from `assets/plan-template.md`: ticket index (order, dependencies, repo, size), task table with a Ticket column, short Owner summary (tickets and order). Run `check.sh <folder> plan`, fix every FAIL, then report the ticket index, any large ticket with why it can't split, and open gaps; wait.
 
 **Orchestrator:** review the tickets against the spec (every AC covered, each ticket complete, files and patterns real, nothing left to decide); send fixes back until it holds. Then:
-- **Board items** (started from the SDD board): leave plan Status DRAFT; the board's Approve sets READY (`delegated-sessions.md`, Board messages). Large tickets still need the owner's approval below first.
-- **No large tickets** → `Status: READY`, show the owner the Owner summary, offer implementation, stop.
-- **Large tickets** → ask the owner to approve each (Why, What, Edge cases in a few plain lines, why it can't split); wait. Rejected → the Planner splits it and reruns the check, and you show the changed Owner summary (or back to Step 1 if splitting needs a spec change). `READY` only once all are approved.
+- **Optional board items** (started from a compatible SDD board): leave plan Status DRAFT; the board's Approve sets READY (`herdr.md`, Board messages). Large tickets still need the owner's approval below first.
+- **No large tickets** → `Status: READY`, show the owner the Owner summary, ask for authorization to implement, stop.
+- **Large tickets** → ask the owner to approve each (Why, What, Edge cases in a few plain lines, why it can't split); wait. Rejected → the Planner splits it and reruns the check, and you show the changed Owner summary (or back to Step 1 if splitting needs a spec change). `READY` only once all are approved. Ask for authorization to implement, then stop.

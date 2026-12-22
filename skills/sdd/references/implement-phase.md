@@ -3,7 +3,7 @@
 Input: `plan.md` with `Status: READY`, its task table and `tickets/` (NORMAL/HIGH_RISK), or `brief.md` with `Status: APPROVED` (LIGHT: its task list is the task list).
 Output: working, tested changes on a feature branch per repo, a diff review (HIGH_RISK), and a short report to the user.
 
-**Who does what.** Full track: **Implementor** sessions do Steps 1, 2a and 4 for their ticket; the **Orchestrator** runs them (2b), gates every ticket (3), and owns review, sign-off and the report (5–7). The Orchestrator writes no code: fixes go back to an Implementor. LIGHT: the Orchestrator does every step itself. Older features without `tickets/` work from the task table.
+**Who does what.** Full track: **Implementor** sessions do Steps 1, 2a and 4 for their ticket; the **Orchestrator** runs them (2b), gates every ticket (3), and owns review, sign-off and the report (5–7). In delegated mode the Orchestrator writes no code: fixes go back to an Implementor. In single-session mode explicitly switch roles at the same gates. LIGHT: the Orchestrator does every step itself. Older features without `tickets/` work from the task table.
 
 ## Step 1 — Preflight (Implementor, first run in a repo)
 
@@ -51,7 +51,7 @@ Mark blocked tasks `BLOCKED: <reason>` in the table so the state survives the se
 
 NORMAL and LIGHT: no reviewer; self-review the full diff in Step 6 against the ACs, other callers of changed code, and boundary conditions.
 
-HIGH_RISK: when all tickets in a repo are `DONE`, run `pr-review` on that repo's **working tree** (changes are uncommitted), standard depth, chat only (never post), with `<path>/spec.md` and that repo's tickets as intent.
+HIGH_RISK: when all tickets in a repo are `DONE`, ask an independent reviewer to inspect that repo's uncommitted working-tree diff against `<path>/spec.md` and that repo's tickets. Use an available review skill (e.g. `pr-review`) or a fresh agent session; review locally, never post. If neither is available, do a separate self-review and record that it was not independent.
 
 Record each verified finding in `<path>/qa-impl.md` as fixed or rejected with a reason. **A MAJOR or BLOCKER needs a run behind it**: a command and the output showing the wrong behavior; if the reviewer gave none, write and run one before deciding. A "core test passes with the fix reverted" finding: revert just the fix locally, run the test, restore. Accepted findings go to an Implementor as an amended or new ticket, then back through Step 3.
 
@@ -65,11 +65,11 @@ Work from `qa-impl.md` (HIGH_RISK), `git diff --stat`, and the hunks touching co
 - No hand-edited generated files; regeneration commands were run.
 - No debugging leftovers, unrelated changes, or `impl-*.diff` in the folder.
 
-Then run `check.sh <folder> done` and fix every FAIL.
+For the full track, record `Run status: DONE` (or `PARTIAL` with reasons) in `plan.md` before running `check.sh <folder> done`. For LIGHT, keep the approved `brief.md` and record the verification in it. Fix every FAIL; update the status if the result changes.
 
 ## Step 7 — Report and stop
 
-Set `plan.md` `Run status: DONE` (or `PARTIAL` with reasons) and add a short "Result" paragraph to its Owner summary (what was built, how it was verified, what's incomplete). Give the user a short report:
+For the full track, add a short "Result" paragraph to the plan's Owner summary (what was built, how it was verified, what's incomplete). For LIGHT, report from the brief. Give the user a short report:
 - what changed per repo and branch,
 - test evidence vs baseline,
 - review findings accepted/rejected,

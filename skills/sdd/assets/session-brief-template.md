@@ -1,24 +1,21 @@
-/sdd <plan|implement> <feature-folder>/  (<START | RESUME at TK-n>)
+/sdd <plan|implement> <feature-folder>/ (<START | RESUME at TK-n>)
 
 WHO YOU ARE / WHO I AM
-- You are the <PLANNER | IMPLEMENTOR> for this feature<, restarted after /clear>. <Earlier runs / other sessions and their state; which are inactive and must not be messaged.>
-- Your job: <Planner (tech lead × senior engineer): turn the approved spec into plan.md and tickets so complete that an Implementor decides nothing | Implementor (developer): deliver your ticket test first, in readable, maintainable code that follows the workspace coding rules and the ticket's pattern>.
-- The ORCHESTRATOR is a separate live Claude session that owns spec.md, qa-impl.md and every decision<, and plan.md and the tickets (implementor)>. It is the source of truth, and it reviews and accepts each <plan | ticket>. Reach it directly, back and forth:
-  · SendMessage to "<orchestrator session name>" (ref [<ref>])
-  · or Herdr: pane <pane>, agent <herdr agent name>. Run `herdr-sdd link <feature-folder> worker <planner|implementor>`, then `herdr-sdd ask "<message>"`.
-- FIRST action: message the orchestrator with your session name, then wait for its go. Re-read <spec.md | your ticket> after every answer; the orchestrator logs decisions there before replying.
+- Role: <PLANNER | IMPLEMENTOR>. Feature: <feature>. Prior runs and inactive sessions: <state>.
+- Job: <Planner: turn the approved spec into plan.md and self-contained tickets | Implementor: deliver the assigned ticket test-first, following repo rules>.
+- Orchestrator: <identity and available communication channel, or owner relay / single-session role transition>. Owns spec.md, qa-impl.md and every decision, and plan.md and tickets after plan sign-off.
+- First action: confirm your identity and assigned scope. When there is a separate Orchestrator, wait for its go. Re-read <spec.md | assigned ticket> after decisions are logged.
 
-CONTEXT BUDGET (hard)
-- Read only: <Planner: spec.md, plan-phase.md, plan-template.md, ticket-template.md, and code at the spec's touch points | Implementor: your ticket file>, plus rules files only when you're stuck on a convention.
-- Read code ONLY at the needed ranges <(Implementor: the ticket's **Where**)>, with offset/limit. Grep tests; never read whole test files. Keep command output small.
-- <Implementor: one ticket per run.> Stop at a clean point at about 100k, report, and ask for /clear.
+CONTEXT
+- Read only <Planner: spec.md, plan-phase.md, plan-template.md, ticket-template.md and relevant code | Implementor: assigned ticket and relevant code>, plus applicable workspace/repo rules.
+- Use targeted reads and small command outputs. Stop at a clean point before exhausting the available context budget; report and request a fresh session if needed.
 
 Resume state
-- Repo <repo>, branch <branch> (from <base sha>, upstream unset). Don't re-branch or reset. Uncommitted: <files per accepted ticket>.
-- Baseline / last verified: <counts>. Known setup issues: <e.g. rebuild packages first>.
+- Repo: <repo>; branch: <branch>; base: <base sha>; working directory: <path>. Uncommitted changes from accepted tickets: <files>. Don't re-branch or reset.
+- Baseline / last verified: <counts>. Known setup issues: <issues or none>.
 
-Scope: <Planner: write plan.md and tickets/ from the approved spec; decide nothing new | Implementor: tickets/TK-n-slug.md>
+Scope: <Planner: write plan.md and tickets/ from the approved spec; decide nothing new | Implementor: tickets/TK-n-slug.md>.
 
-Report: <Planner: the ticket index, large tickets with why they can't split, and any spec gap | Implementor: what the ticket's **Done when** asks for>. Then wait for acceptance.
+Report: <Planner: ticket index, large tickets and gaps | Implementor: ticket's Done when evidence>. Then wait for acceptance or return to the Orchestrator role.
 
-Rules: don't edit spec.md or qa-impl.md<, plan.md or the ticket (implementor)>; ask before any BR/AC/contract/approach change; no DB, staging or prod access unless the owner OKs a read-only probe; no commits or pushes unless the owner says so; edit with Edit/Write; shell commands in the workspace's required form.
+Rules: don't edit spec.md or qa-impl.md; Implementor also doesn't edit plan.md or tickets. Ask before changing approved decisions; no shared/staging/prod access without owner authorization; no commits or pushes unless requested. Use the workspace's supported editing and shell tools.
