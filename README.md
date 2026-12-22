@@ -108,6 +108,7 @@ Plain markdown and one bash script. Any agent that reads `AGENTS.md` follows the
 |---|---|
 | `/coding-setup` | Create `MAP.md` and `GLOSSARY.md` in a project, once |
 | `/coding-task` | Any coding request: a change, a bug, or a question. One round of intake, work from the map, report what was verified |
+| `/sdd` | Spec-driven development for larger changes: size the work (LIGHT / NORMAL / HIGH_RISK), approved spec, Planner tickets, test-first Implementor sessions, gated sign-off |
 
 The `coding` skill (the rules) loads on its own when a task is about code.
 
@@ -119,5 +120,6 @@ skills/
   coding/              the rules, and scripts/map-check
   coding-setup/        setup, and templates/ (MAP.md, GLOSSARY.md, AGENTS snippet)
   coding-task/         change, bug or question
+  sdd/                 spec-driven development: references/ (phases), assets/ (templates, check.sh)
 install.sh
 ```
