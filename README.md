@@ -7,6 +7,8 @@ The code is the source of truth, and rereading it is fine. What wastes time is s
 
 No notes, no logs, no history to bloat. The agent reads the map, opens the code, and works. It works for one repo, a monorepo, or a folder of many repos.
 
+It also ships **`sdd`**, a spec-driven development skill for larger changes: size the work, agree a spec, let a Planner write tickets, and build them test first behind approval gates. See [SDD](#sdd-spec-driven-development) below.
+
 It's the coding companion to [personal-assistant](https://github.com/abbymakarim/personal-assistant), which remembers *you*. Each works alone; together they never share files.
 
 ---
@@ -70,6 +72,14 @@ repos: api(origin/main) web(origin/main)
 - Checks every `<repo>:<path>` on that repo's default branch. A map area must name a real repo; a glossary `see` with another prefix (`db:`, `queue:`) is treated as plain text.
 - Flags stale and undated lines, and files over budget. It only reports.
 - Plain bash; macOS bash 3.2 and GNU or BSD `date`.
+
+## SDD: spec-driven development
+
+`/sdd` takes a change from request to sign-off. Every request is sized first: **LIGHT** stays in one session with one `brief.md`; **NORMAL** and **HIGH_RISK** run three phases (Spec, Plan, Implement), each in its own Claude session (Orchestrator, Planner, Implementors). The owner approves at the yellow gates: the decision summary, the plan (plus any large ticket), and the final sign-off. Files in the feature folder are the source of truth, and `assets/check.sh` must pass before every gate.
+
+![SDD skill flow: sizing, spec, plan and implement phases across Owner, Orchestrator, Planner and Implementor lanes](docs/sdd-flow.png)
+
+The Herdr steps (`herdr-sdd session`, the SDD board's messages) assume that setup is installed; without it, briefs are pasted into new sessions by hand.
 
 ---
 
