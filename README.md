@@ -2,7 +2,7 @@
 
 Stop your agent from building the wrong thing. **SDD** resolves behavior and edge cases before coding, turns the agreed specification into executable tickets, and verifies each change against real evidence. It is designed for everyday changes as well as risky multi-repo backend work, and works across coding agents.
 
-An optional companion skill maintains a small **MAP.md** (where things are) and **GLOSSARY.md** (what project terms mean). Use either independently; SDD can consult both during discovery without requiring them. It's the coding companion to [personal-assistant](https://github.com/abbymakarim/personal-assistant).
+An optional companion skill maintains a small **MAP.md** (where things are) and **GLOSSARY.md** (what project terms mean). Use either independently; SDD can consult both during discovery without requiring them.
 
 ## SDD: spec-driven development
 
